@@ -13,10 +13,13 @@ import android.util.Log
 class BootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        // An app update kills the service too, so restart after it as well.
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED &&
+            intent.action != Intent.ACTION_MY_PACKAGE_REPLACED
+        ) return
         if (Prefs.mode(context) != Prefs.Engine.EMBUTIDO) return
 
-        Log.i(TAG, "boot: subindo o serviço")
+        Log.i(TAG, "${intent.action}: subindo o serviço")
         runCatching {
             BridgeForegroundService.start(context)
         }.onFailure {

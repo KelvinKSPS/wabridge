@@ -606,6 +606,12 @@ func (w *whatsmeowClient) onEvent(evt any) {
 		if jid.Server != types.DefaultUserServer {
 			return
 		}
+		// After a long disconnect WhatsApp delivers the whole backlog at once;
+		// old notes would each ring as a call. They stay in WhatsApp.
+		if age := time.Since(e.Info.Timestamp); age > maxAudioAge {
+			log.Printf("wabridge: áudio antigo ignorado (%s atrás)", age.Round(time.Second))
+			return
+		}
 		mime := audio.GetMimetype()
 		w.events <- Event{
 			Kind: "audio",
@@ -635,6 +641,9 @@ func (w *whatsmeowClient) onEvent(evt any) {
 		}
 	}
 }
+
+// maxAudioAge is how old a voice note may be and still ring.
+const maxAudioAge = 10 * time.Minute
 
 // logger is a simple adapter for the whatsmeow logger.
 type logger struct{}
